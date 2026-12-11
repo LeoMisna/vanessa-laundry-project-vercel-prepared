@@ -1,0 +1,22 @@
+{{define "content"}}
+<article class="document">
+  <div class="document-header"><div><h1>Vanessa Laundry</h1><p>Jl. Manggis Raya, Sekaran, Gn. Pati, Semarang</p>{{if .BusinessPhone}}<p>Telepon: {{.BusinessPhone}}</p>{{end}}</div><div><h2>NOTA</h2><strong>{{.Data.Number}}</strong></div></div>
+  <hr>
+  <dl class="details-grid">
+    <dt>Tanggal masuk</dt><dd>{{date .Data.CreatedAt}}</dd><dt>Estimasi selesai</dt><dd>{{date .Data.EstimatedAt}}</dd>
+    <dt>Pelanggan</dt><dd>{{.Data.CustomerName}}</dd><dt>Telepon pelanggan</dt><dd>{{.Data.CustomerPhone}}</dd>
+    {{if eq .Data.Delivery "Antar"}}<dt>Alamat antar</dt><dd>{{.Data.DeliveryAddr}}</dd>{{end}}
+  </dl>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Layanan</th><th>Jumlah</th><th>Harga</th><th>Subtotal</th></tr></thead>
+    <tbody>{{range .Data.Items}}<tr><td>{{.ServiceName}}</td><td>{{printf "%.2f" .Quantity}} {{.Unit}}</td><td>{{money .Price}}</td><td>{{money .Subtotal}}</td></tr>{{end}}</tbody>
+  </table></div>
+  <dl class="details-grid totals">
+    <dt>Total tagihan</dt><dd>{{money .Data.Total}}</dd><dt>Dibayar</dt><dd>{{money .Data.Paid}}</dd>
+    <dt>Sisa tagihan</dt><dd>{{money (remaining .Data)}}</dd><dt>Status pembayaran</dt><dd>{{paymentStatus .Data}}</dd>
+    <dt>Catatan</dt><dd>{{if .Data.Note}}{{.Data.Note}}{{else}}-{{end}}</dd>
+  </dl>
+  <p>Terima kasih telah menggunakan layanan Vanessa Laundry.</p>
+  <button class="button print-button" type="button">Cetak Nota</button>
+</article>
+{{end}}

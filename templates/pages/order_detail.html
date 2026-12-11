@@ -1,0 +1,67 @@
+{{define "content"}}
+<div class="page-heading">
+  <div><h1>{{.Data.Number}}</h1><p>Order pelanggan {{.Data.CustomerName}}</p></div>
+  <div class="button-row">
+    <a class="button button-secondary" href="/orders/{{.Data.ID}}/receipt">Cetak Nota</a>
+    <a class="button button-secondary" href="/orders/{{.Data.ID}}/label">Cetak Label</a>
+  </div>
+</div>
+<section class="card">
+  <h2>Informasi order</h2>
+  <dl class="details-grid">
+    <dt>Pelanggan</dt><dd><a href="/customers/{{.Data.CustomerID}}/orders">{{.Data.CustomerName}}</a></dd>
+    <dt>Telepon</dt><dd>{{.Data.CustomerPhone}}</dd>
+    <dt>Tanggal masuk</dt><dd>{{date .Data.CreatedAt}}</dd>
+    <dt>Estimasi selesai</dt><dd>{{date .Data.EstimatedAt}}</dd>
+    <dt>Metode serah</dt><dd>{{.Data.Delivery}}</dd>
+    {{if eq .Data.Delivery "Antar"}}<dt>Alamat antar</dt><dd>{{.Data.DeliveryAddr}}</dd>{{end}}
+    <dt>Status order</dt><dd><span class="status {{orderStatusClass .Data.Status}}">{{.Data.Status}}</span></dd>
+    <dt>Status pembayaran</dt><dd><span class="status {{paymentStatusClass .Data}}">{{paymentStatus .Data}}</span></dd>
+    <dt>Total tagihan</dt><dd>{{money .Data.Total}}</dd>
+    <dt>Dibayar</dt><dd>{{money .Data.Paid}}</dd>
+    <dt>Sisa tagihan</dt><dd>{{money (remaining .Data)}}</dd>
+    <dt>Catatan</dt><dd>{{if .Data.Note}}{{.Data.Note}}{{else}}-{{end}}</dd>
+  </dl>
+</section>
+<section class="card">
+  <h2>Rincian layanan</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Layanan</th><th>Jumlah</th><th>Harga saat order</th><th>Subtotal</th></tr></thead>
+    <tbody>{{range .Data.Items}}<tr><td>{{.ServiceName}}</td><td>{{printf "%.2f" .Quantity}} {{.Unit}}</td><td>{{money .Price}}</td><td>{{money .Subtotal}}</td></tr>{{end}}</tbody>
+  </table></div>
+</section>
+<section class="card">
+  <h2>Riwayat pembayaran</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Tanggal</th><th>Metode</th><th>Jumlah</th><th>Catatan</th><th>Dicatat oleh</th></tr></thead>
+    <tbody>{{range .Data.Payments}}<tr><td>{{date .PaidAt}}</td><td>{{.Method}}</td><td>{{money .Amount}}</td><td>{{.Note}}</td><td>{{.Recorder}}</td></tr>
+    {{else}}<tr><td class="empty-state" colspan="5">Belum ada pembayaran tercatat.</td></tr>{{end}}</tbody>
+  </table></div>
+  {{if gt (remaining .Data) 0}}
+  <form class="form-grid payment-form" method="post" action="/orders/{{.Data.ID}}/payments" data-submit-feedback>
+    <input type="hidden" name="csrf" value="{{.CSRF}}">
+    <label>Tanggal pembayaran<input name="date" type="date" value="{{.Today}}" max="{{.Today}}" required></label>
+    <label>Metode
+      <select name="method" required><option value="Tunai">Tunai</option><option value="Transfer">Transfer</option></select>
+    </label>
+    <label>Jumlah pembayaran
+      <input name="amount" type="number" min="1" max="{{remaining .Data}}" step="1" value="{{remaining .Data}}" required>
+    </label>
+    <label>Catatan<input name="note" maxlength="100"></label>
+    <div class="span-2"><button class="button" type="submit">Catat Pembayaran</button></div>
+  </form>
+  {{end}}
+</section>
+<section class="card">
+  <div class="page-heading"><h2>Riwayat status</h2>
+    {{if nextStatus .Data.Status}}
+    <form method="post" action="/orders/{{.Data.ID}}/status" data-submit-feedback>
+      <input type="hidden" name="csrf" value="{{.CSRF}}">
+      <input type="hidden" name="next_status" value="{{nextStatus .Data.Status}}">
+      <button class="button" type="submit">Ubah ke {{nextStatus .Data.Status}}</button>
+    </form>
+    {{end}}
+  </div>
+  <ol class="timeline">{{range .Data.History}}<li><strong>{{.Status}}</strong><span>{{.At.Format "02-01-2006 15:04"}} · {{.User}}</span></li>{{else}}<li>Belum ada riwayat.</li>{{end}}</ol>
+</section>
+{{end}}

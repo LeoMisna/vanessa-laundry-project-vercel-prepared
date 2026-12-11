@@ -1,0 +1,16 @@
+{{define "content"}}
+<section class="login-card login-panel">
+  <p class="login-eyebrow">Vanessa Laundry</p>
+  <h1>Selamat datang</h1>
+  <p class="login-intro">Masuk dengan akun pemilik untuk mengelola operasional laundry.</p>
+  <form method="post" action="/login" class="form-stack" data-submit-feedback>
+    <label>Username
+      <input name="username" autocomplete="username" required maxlength="30" autofocus>
+    </label>
+    <label>Password
+      <input name="password" type="password" autocomplete="current-password" required maxlength="72">
+    </label>
+    <button class="button login-submit" type="submit">Masuk ke dashboard</button>
+  </form>
+</section>
+{{end}}

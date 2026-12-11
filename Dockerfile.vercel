@@ -1,0 +1,26 @@
+# Docker image khusus Vercel Container Runtime.
+# Vercel mengirim traffic HTTP ke port 80 secara default.
+FROM golang:1.24-alpine AS build
+WORKDIR /src
+
+COPY go.mod go.sum ./
+RUN go mod download
+
+COPY . .
+RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/server ./cmd/server
+
+FROM alpine:3.20
+RUN apk add --no-cache ca-certificates && adduser -D -u 10001 app
+WORKDIR /app
+
+COPY --from=build /out/server ./server
+COPY templates ./templates
+COPY static ./static
+COPY migrations ./migrations
+
+USER app
+ENV APP_ENV=production
+ENV PORT=80
+EXPOSE 80
+
+CMD ["./server"]

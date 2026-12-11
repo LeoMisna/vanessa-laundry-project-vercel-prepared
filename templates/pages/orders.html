@@ -1,0 +1,42 @@
+{{define "content"}}
+<div class="page-heading">
+  <div><h1>Daftar Order</h1><p>Antrean dan pencarian order laundry.</p></div>
+  <a class="button" href="/orders/new">Order Baru</a>
+</div>
+<form class="filter-form" method="get" action="/orders">
+  <label>Cari nomor order / pelanggan
+    <input name="q" value="{{.Data.Search}}" placeholder="VL-YYMMDD-NNN atau nama">
+  </label>
+  <label>Status
+    <select name="status">
+      <option value="">Semua status</option>
+      <option value="Diterima" {{if eq .Data.Status "Diterima"}}selected{{end}}>Diterima</option>
+      <option value="Dicuci" {{if eq .Data.Status "Dicuci"}}selected{{end}}>Dicuci</option>
+      <option value="Dijemur/Disetrika" {{if eq .Data.Status "Dijemur/Disetrika"}}selected{{end}}>Dijemur/Disetrika</option>
+      <option value="Siap Diambil/Diantar" {{if eq .Data.Status "Siap Diambil/Diantar"}}selected{{end}}>Siap Diambil/Diantar</option>
+      <option value="Selesai" {{if eq .Data.Status "Selesai"}}selected{{end}}>Selesai</option>
+    </select>
+  </label>
+  <label>Dari tanggal<input type="date" name="from" value="{{.Data.From}}"></label>
+  <label>Sampai tanggal<input type="date" name="to" value="{{.Data.To}}"></label>
+  <button class="button button-secondary" type="submit">Terapkan</button>
+</form>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>No. Order</th><th>Pelanggan</th><th>Layanan</th><th>Masuk</th><th>Estimasi</th><th>Status</th><th>Pembayaran</th></tr></thead>
+    <tbody>
+      {{range .Data.Orders}}
+      <tr>
+        <td><a href="/orders/{{.ID}}">{{.Number}}</a></td>
+        <td>{{.CustomerName}}</td><td>{{if .Items}}{{(index .Items 0).ServiceName}}{{end}}</td>
+        <td>{{date .CreatedAt}}</td><td>{{date .EstimatedAt}}</td>
+        <td><span class="status {{orderStatusClass .Status}}">{{.Status}}</span></td>
+        <td><span class="status {{paymentStatusClass .}}">{{paymentStatus .}}</span></td>
+      </tr>
+      {{else}}
+      <tr><td class="empty-state" colspan="7">Belum ada order yang sesuai.</td></tr>
+      {{end}}
+    </tbody>
+  </table>
+</div>
+{{end}}

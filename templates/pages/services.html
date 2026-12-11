@@ -1,0 +1,8 @@
+{{define "content"}}
+<div class="page-heading"><div><h1>Layanan</h1><p>Harga dan durasi digunakan saat order dibuat.</p></div><a class="button" href="/services/new">Tambah Layanan</a></div>
+<div class="table-wrap"><table>
+  <thead><tr><th>Nama</th><th>Kategori</th><th>Kecepatan</th><th>Satuan</th><th>Harga</th><th>Durasi</th><th>Status</th><th>Aksi</th></tr></thead>
+  <tbody>{{range .Data.Services}}<tr><td>{{.Name}}</td><td>{{.Category}}</td><td>{{.Speed}}</td><td>{{.Unit}}</td><td>{{money .Price}}</td><td>{{.Duration}} hari</td><td>{{if .Active}}Aktif{{else}}Nonaktif{{end}}</td><td><a href="/services/{{.ID}}/edit">Ubah</a></td></tr>
+  {{else}}<tr><td class="empty-state" colspan="8">Belum ada layanan.</td></tr>{{end}}</tbody>
+</table></div>
+{{end}}

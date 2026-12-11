@@ -1,0 +1,40 @@
+{{define "base"}}
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{.Title}} · Vanessa Laundry</title>
+  <link rel="stylesheet" href="/static/css/app.css">
+  <script src="/static/js/app.js" defer></script>
+</head>
+<body>
+  {{if .User.ID}}
+  <header class="topbar">
+    <a class="brand" href="/">Vanessa Laundry</a>
+    <span class="signed-in">Masuk sebagai {{.User.Name}}</span>
+    <form method="post" action="/logout" data-submit-feedback>
+      <input type="hidden" name="csrf" value="{{.CSRF}}">
+      <button class="button button-quiet" type="submit">Keluar</button>
+    </form>
+  </header>
+  <nav class="navigation" aria-label="Navigasi utama">
+    <a href="/" {{if navCurrent .Path "/"}}aria-current="page"{{end}}>Dasbor</a>
+    <a href="/orders/new" {{if navCurrent .Path "/orders/new"}}aria-current="page"{{end}}>Order Baru</a>
+    <a href="/orders" {{if and (navCurrent .Path "/orders") (ne .Path "/orders/new")}}aria-current="page"{{end}}>Daftar Order</a>
+    <a href="/customers" {{if navCurrent .Path "/customers"}}aria-current="page"{{end}}>Pelanggan</a>
+    <a href="/expenses" {{if navCurrent .Path "/expenses"}}aria-current="page"{{end}}>Pengeluaran</a>
+    <a href="/reports" {{if navCurrent .Path "/reports"}}aria-current="page"{{end}}>Laporan</a>
+    <a href="/services" {{if navCurrent .Path "/services"}}aria-current="page"{{end}}>Layanan</a>
+    <a href="/machines" {{if navCurrent .Path "/machines"}}aria-current="page"{{end}}>Mesin</a>
+  </nav>
+  {{end}}
+  <main class="{{if .User.ID}}main-content{{else}}login-main{{end}}">
+    {{if .Error}}<div class="notice notice-error" role="alert">{{.Error}}</div>{{end}}
+    {{if .Success}}<div class="notice notice-success" role="status">{{.Success}}</div>{{end}}
+    {{template "content" .}}
+  </main>
+  <footer class="footer">Sistem Informasi Vanessa Laundry</footer>
+</body>
+</html>
+{{end}}

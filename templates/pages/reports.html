@@ -1,0 +1,91 @@
+{{define "content"}}
+<div class="page-heading">
+  <div><h1>Laporan</h1><p>Periode {{dateString .Data.Reports.From}} sampai {{dateString .Data.Reports.To}}</p></div>
+  <button class="button button-secondary print-button" type="button">Cetak / Simpan PDF</button>
+</div>
+<section class="card">
+  <h2>Periode laporan</h2>
+  <form class="filter-form report-filter" method="get" action="/reports">
+    <label>Jenis periode
+      <select name="period" data-report-period>
+        <option value="daily" {{if eq .Data.Period "daily"}}selected{{end}}>Harian (hari ini)</option>
+        <option value="weekly" {{if eq .Data.Period "weekly"}}selected{{end}}>Mingguan (pekan ini)</option>
+        <option value="monthly" {{if eq .Data.Period "monthly"}}selected{{end}}>Bulanan (bulan ini)</option>
+        <option value="custom" {{if eq .Data.Period "custom"}}selected{{end}}>Rentang khusus</option>
+      </select>
+    </label>
+    <label>Ambang biaya servis (%)
+      <input type="number" name="threshold" min="1" max="100" step="1" value="{{.Data.Threshold}}" required>
+    </label>
+    <label data-custom-date>Dari<input type="date" name="from" value="{{if eq .Data.Period "custom"}}{{.Data.Reports.From}}{{end}}"></label>
+    <label data-custom-date>Sampai<input type="date" name="to" value="{{if eq .Data.Period "custom"}}{{.Data.Reports.To}}{{end}}"></label>
+    <button class="button button-secondary" type="submit">Tampilkan</button>
+  </form>
+</section>
+<section class="summary-grid" aria-label="Ringkasan keuangan">
+  <article class="card summary-card"><h2>Pemasukan (tanggal pembayaran)</h2><p class="metric">{{money .Data.Reports.Summary.Income}}</p></article>
+  <article class="card summary-card"><h2>Tunai</h2><p class="metric">{{money .Data.Reports.Summary.CashIncome}}</p></article>
+  <article class="card summary-card"><h2>Transfer</h2><p class="metric">{{money .Data.Reports.Summary.TransferIncome}}</p></article>
+  <article class="card summary-card"><h2>Pengeluaran</h2><p class="metric">{{money .Data.Reports.Summary.Expenses}}</p></article>
+  <article class="card summary-card"><h2>Selisih pemasukan - pengeluaran</h2><p class="metric">{{money .Data.Reports.Summary.Net}}</p></article>
+</section>
+<section class="card">
+  <h2>Rincian pembayaran</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Tanggal bayar</th><th>No. Order</th><th>Pelanggan</th><th>Metode</th><th>Jumlah</th></tr></thead>
+    <tbody>{{range .Data.Reports.Payments}}
+      <tr><td>{{date .Date}}</td><td>{{.OrderNumber}}</td><td>{{.CustomerName}}</td><td>{{.Method}}</td><td>{{money .Amount}}</td></tr>
+    {{else}}<tr><td class="empty-state" colspan="5">Tidak ada pembayaran pada periode ini.</td></tr>{{end}}</tbody>
+  </table></div>
+</section>
+<section class="card">
+  <h2>Cucian belum selesai / belum diambil</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>No. Order</th><th>Pelanggan</th><th>Layanan</th><th>Masuk</th><th>Estimasi</th><th>Status</th><th>Pembayaran</th><th>Sisa</th></tr></thead>
+    <tbody>{{range .Data.Reports.Outstanding}}
+      <tr><td><a href="/orders/{{.ID}}">{{.Number}}</a></td><td>{{.CustomerName}}</td><td>{{.Services}}</td>
+        <td>{{date .CreatedAt}}</td><td>{{date .EstimatedAt}}</td><td><span class="status {{orderStatusClass .Status}}">{{.Status}}</span></td>
+        <td><span class="status {{paymentStatusClass .Order}}">{{paymentStatus .Order}}</span></td><td>{{money (remaining .Order)}}</td></tr>
+    {{else}}<tr><td class="empty-state" colspan="8">Tidak ada cucian yang belum selesai.</td></tr>{{end}}</tbody>
+  </table></div>
+</section>
+<section class="card">
+  <h2>Pendapatan dan volume per layanan</h2>
+  <p>Diatribusikan menurut tanggal order; pemasukan kas di atas tetap menurut tanggal pembayaran.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Layanan</th><th>Volume</th><th>Pendapatan order</th></tr></thead>
+    <tbody>{{range .Data.Reports.Services}}
+      <tr><td>{{.Name}}</td><td>{{printf "%.2f" .Quantity}} {{.Unit}}</td><td>{{money .Revenue}}</td></tr>
+    {{else}}<tr><td class="empty-state" colspan="3">Tidak ada order layanan pada periode ini.</td></tr>{{end}}</tbody>
+  </table></div>
+</section>
+<section class="card">
+  <h2>Pengeluaran per kategori</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Kategori</th><th>Jumlah transaksi</th><th>Total</th></tr></thead>
+    <tbody>{{range .Data.Reports.ExpenseCategories}}
+      <tr><td>{{.Category}}</td><td>{{.Count}}</td><td>{{money .Total}}</td></tr>
+    {{else}}<tr><td class="empty-state" colspan="3">Tidak ada pengeluaran pada periode ini.</td></tr>{{end}}</tbody>
+  </table></div>
+</section>
+<section class="card">
+  <h2>Pelanggan langganan</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Peringkat</th><th>Pelanggan</th><th>Jumlah order</th><th>Total belanja</th><th>Order terakhir</th></tr></thead>
+    <tbody>{{range $index, $customer := .Data.Reports.Customers}}
+      <tr><td>{{add $index 1}}</td><td>{{$customer.Name}}</td><td>{{$customer.OrderCount}}</td><td>{{money $customer.Spent}}</td><td>{{date $customer.LastOrder}}</td></tr>
+    {{else}}<tr><td class="empty-state" colspan="5">Belum ada aktivitas pelanggan pada periode ini.</td></tr>{{end}}</tbody>
+  </table></div>
+</section>
+<section class="card">
+  <h2>Biaya servis dibanding harga mesin</h2>
+  <p>Rasio dan rekomendasi memakai biaya servis pada periode terpilih. Rekomendasi beli baru muncul jika rasio melebihi {{.Data.Threshold}}%.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Mesin</th><th>Status</th><th>Harga beli</th><th>Jumlah servis</th><th>Total servis</th><th>Rasio</th><th>Rekomendasi</th></tr></thead>
+    <tbody>{{range .Data.Reports.Machines}}
+      <tr><td>{{.Name}}</td><td>{{.Status}}</td><td>{{money .PurchasePrice}}</td><td>{{.ServiceCount}}</td><td>{{money .ServiceTotal}}</td>
+        <td>{{if .CanEvaluate}}{{printf "%.1f%%" .ServiceRatio}}{{else}}-{{end}}</td><td>{{.Recommendation}}</td></tr>
+    {{else}}<tr><td class="empty-state" colspan="7">Belum ada data mesin.</td></tr>{{end}}</tbody>
+  </table></div>
+</section>
+{{end}}

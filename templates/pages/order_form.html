@@ -1,0 +1,59 @@
+{{define "content"}}
+<div class="page-heading"><div><h1>Order Baru</h1><p>Harga layanan akan diambil dari master saat order disimpan.</p></div></div>
+<form method="post" action="/orders" class="form-stack" data-submit-feedback>
+  <input type="hidden" name="csrf" value="{{.CSRF}}">
+  <fieldset>
+    <legend>Pelanggan</legend>
+    <label>Pelanggan terdaftar
+      <select name="customer_id" data-customer-select>
+        <option value="0">Pelanggan baru</option>
+        {{range .Data.Customers}}<option value="{{.ID}}">{{.Name}} · {{.Phone}}</option>{{end}}
+      </select>
+    </label>
+    <div data-new-customer>
+      <div class="form-grid">
+        <label>Nama pelanggan<input name="customer_name" maxlength="80"></label>
+        <label>Nomor telepon<input name="customer_phone" maxlength="16"></label>
+        <label class="span-2">Alamat<textarea name="customer_address" rows="2"></textarea></label>
+        <label class="span-2">Catatan pelanggan<input name="customer_note" maxlength="150"></label>
+      </div>
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend>Rincian layanan</legend>
+    <div class="line-items" data-line-items>
+      <div class="line-item">
+        <label>Layanan<select name="service_id" required>
+          <option value="">Pilih layanan</option>
+          {{range .Data.Services}}<option value="{{.ID}}">{{.Name}} · {{money .Price}}/{{.Unit}}</option>{{end}}
+        </select></label>
+        <label>Jumlah<input name="quantity" type="number" min="0.01" step="0.01" required></label>
+      </div>
+    </div>
+    <button class="button button-secondary" type="button" data-add-line>Tambah layanan</button>
+  </fieldset>
+  <fieldset>
+    <legend>Serah terima</legend>
+    <div class="form-grid">
+      <label>Metode
+        <select name="delivery" data-delivery-select required>
+          <option value="Ambil">Ambil</option><option value="Antar">Antar</option>
+        </select>
+      </label>
+      <label data-delivery-address>Alamat antar<textarea name="delivery_address" rows="2"></textarea></label>
+      <label class="span-2">Catatan order<textarea name="note" maxlength="200" rows="2"></textarea></label>
+    </div>
+  </fieldset>
+  <div class="button-row"><button class="button" type="submit">Simpan Order</button><a class="button button-quiet" href="/orders">Batal</a></div>
+</form>
+<template id="order-item-template">
+  <div class="line-item">
+    <label>Layanan<select name="service_id" required>
+      <option value="">Pilih layanan</option>
+      {{range .Data.Services}}<option value="{{.ID}}">{{.Name}} · {{money .Price}}/{{.Unit}}</option>{{end}}
+    </select></label>
+    <label>Jumlah<input name="quantity" type="number" min="0.01" step="0.01" required></label>
+    <button class="button button-quiet" type="button" data-remove-line>Hapus</button>
+  </div>
+</template>
+{{end}}

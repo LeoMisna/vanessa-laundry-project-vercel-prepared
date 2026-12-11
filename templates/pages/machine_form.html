@@ -1,0 +1,11 @@
+{{define "content"}}
+<div class="page-heading"><div><h1>{{if .Data.Editing}}Ubah Mesin{{else}}Mesin Baru{{end}}</h1></div></div>
+<form method="post" action="{{if .Data.Editing}}/machines/{{.Data.Machine.ID}}{{else}}/machines{{end}}" class="form-stack" data-submit-feedback>
+  <input type="hidden" name="csrf" value="{{.CSRF}}">
+  <label>Nama mesin<input name="name" value="{{.Data.Machine.Name}}" maxlength="50" required></label>
+  <label>Tanggal beli<input name="purchased" type="date" value="{{if not .Data.Machine.Purchased.IsZero}}{{.Data.Machine.Purchased.Format "2006-01-02"}}{{end}}"></label>
+  <label>Harga beli (Rp)<input name="price" type="number" min="0" step="1" value="{{.Data.Machine.Price}}" required></label>
+  <label>Status<select name="status"><option {{if eq .Data.Machine.Status "Aktif"}}selected{{end}}>Aktif</option><option {{if eq .Data.Machine.Status "Rusak"}}selected{{end}}>Rusak</option><option {{if eq .Data.Machine.Status "Diganti"}}selected{{end}}>Diganti</option></select></label>
+  <div class="button-row"><button class="button" type="submit">Simpan</button><a class="button button-quiet" href="/machines">Batal</a></div>
+</form>
+{{end}}

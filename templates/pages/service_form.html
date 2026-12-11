@@ -1,0 +1,16 @@
+{{define "content"}}
+<div class="page-heading"><div><h1>{{if .Data.Editing}}Ubah Layanan{{else}}Layanan Baru{{end}}</h1><p>Masukkan harga yang sudah ditetapkan pemilik.</p></div></div>
+<form method="post" action="{{if .Data.Editing}}/services/{{.Data.Service.ID}}{{else}}/services{{end}}" class="form-stack" data-submit-feedback>
+  <input type="hidden" name="csrf" value="{{.CSRF}}">
+  <label>Nama layanan<input name="name" value="{{.Data.Service.Name}}" maxlength="60" required></label>
+  <label>Kategori<select name="category" required>{{range .Data.Categories}}<option value="{{.}}" {{if eq $.Data.Service.Category .}}selected{{end}}>{{.}}</option>{{end}}</select></label>
+  <div class="form-grid">
+    <label>Kecepatan<select name="speed"><option {{if eq .Data.Service.Speed "Reguler"}}selected{{end}}>Reguler</option><option {{if eq .Data.Service.Speed "Kilat"}}selected{{end}}>Kilat</option></select></label>
+    <label>Satuan<select name="unit"><option {{if eq .Data.Service.Unit "kg"}}selected{{end}}>kg</option><option {{if eq .Data.Service.Unit "pcs"}}selected{{end}}>pcs</option><option {{if eq .Data.Service.Unit "pasang"}}selected{{end}}>pasang</option></select></label>
+    <label>Harga satuan (Rp)<input name="price" type="number" min="0" step="1" value="{{.Data.Service.Price}}" required></label>
+    <label>Durasi (hari)<input name="duration" type="number" min="1" max="365" value="{{.Data.Service.Duration}}" required></label>
+  </div>
+  <label class="checkbox-label"><input type="checkbox" name="active" {{if .Data.Service.Active}}checked{{end}}> Layanan aktif</label>
+  <div class="button-row"><button class="button" type="submit">Simpan</button><a class="button button-quiet" href="/services">Batal</a></div>
+</form>
+{{end}}

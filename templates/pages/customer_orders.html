@@ -1,0 +1,8 @@
+{{define "content"}}
+<div class="page-heading"><div><h1>Riwayat Order</h1><p>{{.Data.Customer.Name}} · {{.Data.Customer.Phone}}</p></div><a class="button button-secondary" href="/customers">Kembali</a></div>
+<div class="table-wrap"><table>
+  <thead><tr><th>No. Order</th><th>Tanggal</th><th>Estimasi</th><th>Status</th><th>Total</th><th>Pembayaran</th></tr></thead>
+  <tbody>{{range .Data.Orders}}<tr><td><a href="/orders/{{.ID}}">{{.Number}}</a></td><td>{{date .CreatedAt}}</td><td>{{date .EstimatedAt}}</td><td><span class="status {{orderStatusClass .Status}}">{{.Status}}</span></td><td>{{money .Total}}</td><td><span class="status {{paymentStatusClass .}}">{{paymentStatus .}}</span></td></tr>
+  {{else}}<tr><td class="empty-state" colspan="6">Pelanggan belum memiliki order.</td></tr>{{end}}</tbody>
+</table></div>
+{{end}}

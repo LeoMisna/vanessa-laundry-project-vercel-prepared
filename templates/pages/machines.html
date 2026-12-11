@@ -1,0 +1,8 @@
+{{define "content"}}
+<div class="page-heading"><div><h1>Mesin</h1><p>Data mesin laundry.</p></div><a class="button" href="/machines/new">Tambah Mesin</a></div>
+<div class="table-wrap"><table>
+  <thead><tr><th>Nama</th><th>Tanggal beli</th><th>Harga beli</th><th>Status</th><th>Aksi</th></tr></thead>
+  <tbody>{{range .Data.Machines}}<tr><td>{{.Name}}</td><td>{{date .Purchased}}</td><td>{{money .Price}}</td><td>{{.Status}}</td><td><a href="/machines/{{.ID}}/edit">Ubah</a></td></tr>
+  {{else}}<tr><td class="empty-state" colspan="5">Belum ada data mesin.</td></tr>{{end}}</tbody>
+</table></div>
+{{end}}
